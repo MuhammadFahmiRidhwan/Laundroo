@@ -1,5 +1,4 @@
 <?php
-// Layanan (admin): tampil, tambah, ubah, nonaktifkan, aktifkan. Halaman ini juga endpoint AJAX-nya: layanan.php/data, layanan.php/5/update, dst.
 
 require __DIR__ . '/../includes/functions.php';
 wajib_admin();   // halaman ini hanya untuk admin yang sudah login

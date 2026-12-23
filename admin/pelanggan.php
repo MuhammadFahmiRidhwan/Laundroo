@@ -1,5 +1,4 @@
 <?php
-// Pelanggan (admin): tampil, tambah, ubah, hapus. Halaman ini juga endpoint AJAX-nya: pelanggan.php/data, pelanggan.php/5/update, dst.
 
 require __DIR__ . '/../includes/functions.php';
 wajib_admin();   // halaman ini hanya untuk admin yang sudah login

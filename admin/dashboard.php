@@ -1,5 +1,4 @@
 <?php
-// Dashboard admin.
 
 require __DIR__ . '/../includes/functions.php';
 wajib_admin();   // halaman ini hanya untuk admin yang sudah login

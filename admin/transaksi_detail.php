@@ -1,5 +1,4 @@
 <?php
-// Detail transaksi: transaksi_detail.php?id=5. Aksi (status, bayar, konfirmasi) memakai endpoint transaksi.php/5/...
 
 require __DIR__ . '/../includes/functions.php';
 wajib_admin();   // halaman ini hanya untuk admin yang sudah login

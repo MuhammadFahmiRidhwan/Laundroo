@@ -1,6 +1,4 @@
 <?php
-// Daftar transaksi + semua endpoint AJAX transaksi: transaksi.php/data, transaksi.php/5/status, dst.
-// Halaman lain: transaksi_baru.php (form) dan transaksi_detail.php?id=5 (detail).
 
 require __DIR__ . '/../includes/functions.php';
 wajib_admin();   // halaman ini hanya untuk admin yang sudah login

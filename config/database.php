@@ -1,8 +1,5 @@
 <?php
-// Koneksi database (MySQLi procedural) + function kecil untuk query dengan prepared statement.
-// Di semua file lain cukup panggil db_all(), db_one(), db_execute() — tidak perlu menulis ulang prepare/bind.
 
-// Error MySQLi dilempar sebagai exception (mysqli_sql_exception) supaya bisa ditangkap dengan try/catch.
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {
