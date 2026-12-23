@@ -1,6 +1,4 @@
 <?php
-// Penutup halaman sesuai $layout: tutup <main>, footer, dan pemanggilan script.
-// Untuk admin, $scripts = ['admin'] dst. memuat assets/dist/<nama>.js.
 $layout = $layout ?? 'publik';
 ?>
 <?php if ($layout === 'admin'): ?>

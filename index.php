@@ -249,12 +249,12 @@ $hargaKg = array_column(array_filter($services, fn($s) => $s['unit'] === 'kg'), 
       </div>
 
       <div class="lg:col-span-7">
-        <svg id="scene" viewBox="0 0 560 440" class="mx-auto w-full max-w-xl" role="img" aria-label="Ilustrasi empat tahap laundry: pakaian diterima, dicuci, dikeringkan, dilipat">
+          <svg id="scene" viewBox="0 -30 560 470" class="mx-auto w-full max-w-xl" role="img" aria-label="Ilustrasi empat tahap laundry: pakaian diterima, dicuci, dikeringkan, dilipat">
           <defs><clipPath id="sClip"><circle cx="340" cy="260" r="60"/></clipPath></defs>
-          <rect id="scene-bg" width="560" height="440" fill="#112338" stroke="#112338" stroke-width="2"/>
+          <rect id="scene-bg" y="-30" width="560" height="470" fill="#112338" stroke="#112338" stroke-width="2"/>
           <circle id="scene-glow" cx="340" cy="260" r="158" fill="#234463" opacity=".68"/>
 
-          <g id="s-heat" fill="none" stroke="#b8372a" stroke-width="5" stroke-linecap="round">
+          <g id="s-heat" fill="none" stroke="#e0a31a" stroke-width="7" stroke-linecap="round">
             <path class="sh" transform="translate(285 64)" d="M0 0q-9-11 0-22t0-22t0-22"/>
             <path class="sh" transform="translate(340 64)" d="M0 0q-9-11 0-22t0-22t0-22"/>
             <path class="sh" transform="translate(395 64)" d="M0 0q-9-11 0-22t0-22t0-22"/>
@@ -372,15 +372,27 @@ $hargaKg = array_column(array_filter($services, fn($s) => $s['unit'] === 'kg'), 
 </section>
 
 <!-- Tombol kembali ke atas (muncul setelah di-scroll, diatur landing.js) -->
-<a id="to-top" href="#beranda" aria-label="Kembali ke atas"
-  class="up-btn invisible fixed bottom-20 right-4 z-40 size-12 bg-utility-yellow !px-0 text-navy opacity-0 hover:bg-offwhite sm:bottom-[5.5rem] sm:right-6">
+<a id="to-top" href="#beranda" aria-label="Kembali ke atas" class="to-top invisible opacity-0">
   <i data-lucide="arrow-up" class="size-5"></i>
 </a>
 
-<!-- CHATBOT LAURA: panel di desktop, layar penuh di HP (dibuka oleh landing.js) -->
-<button type="button" id="laura-open" aria-haspopup="dialog" aria-controls="laura"
-  class="up-btn fixed bottom-4 right-4 z-40 h-12 !border-utility-yellow bg-navy text-offwhite hover:bg-brick sm:bottom-6 sm:right-6">
-  <i data-lucide="bot" class="size-5 text-utility-yellow"></i> Tanya Laura
+<div id="laura-teaser" class="laura-teaser" hidden>
+  <button type="button" data-teaser-close aria-label="Tutup sapaan" class="laura-teaser-close">
+    <i data-lucide="x" class="size-4"></i>
+  </button>
+  <p>Halo Kak! Bingung soal tarif atau lama pengerjaan? Tanya aku aja.</p>
+  <div>
+    <button type="button" data-teaser-ask="Daftar harga">Daftar harga</button>
+    <button type="button" data-teaser-ask="Berapa lama selesai?">Lama selesai?</button>
+  </div>
+</div>
+
+<button type="button" id="laura-open" aria-haspopup="dialog" aria-controls="laura" class="laura-fab">
+  <span class="laura-fab-icon"><i data-lucide="bot" class="size-6"></i></span>
+  <span class="text-left leading-tight">
+    <strong class="block">Tanya Laura</strong>
+    <small class="hidden sm:block">Asisten AI, siap bantu</small>
+  </span>
 </button>
 
 <dialog id="laura" class="laura up" aria-labelledby="laura-title">
@@ -395,8 +407,8 @@ $hargaKg = array_column(array_filter($services, fn($s) => $s['unit'] === 'kg'), 
   </div>
 
   <div id="chat-messages" aria-live="polite" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
-    <div class="flex max-w-[85%] items-end gap-2.5 self-start">
-      <span class="laura-avatar">L</span>
+<div class="flex max-w-[92%] items-start gap-2.5 self-start">
+        <span class="laura-avatar">L</span>
       <div class="laura-bot">Halo Kak! Aku Laura, asisten virtual Laundro. Mau tanya soal layanan, harga, estimasi waktu, atau cara lacak pesanan?</div>
     </div>
   </div>

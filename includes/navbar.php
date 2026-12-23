@@ -113,8 +113,6 @@ $halamanIni = basename($_SERVER['SCRIPT_NAME'], '.php');
       </a>
       <div class="rounded-lg border border-rule bg-paper p-8 shadow-sm">
 <?php elseif ($layout === 'landing'): ?>
-  <div id="scroll-progress"
-    class="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left scale-x-0 bg-brass"></div>
   <?php
   $user = user_login();
   $links = ['Tentang' => '#tentang', 'Tarif' => '#harga', 'Proses' => '#proses', 'Keunggulan' => '#keunggulan', 'FAQ' => '#faq', 'Kontak' => '#kontak'];
@@ -148,6 +146,9 @@ $halamanIni = basename($_SERVER['SCRIPT_NAME'], '.php');
         <button id="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" class="nav-icon inline-grid size-9 place-items-center rounded-md transition"><i
             data-lucide="menu" class="size-5"></i></button>
       </div>
+      <span id="scroll-progress" aria-hidden="true"
+        class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0"></span>
+    </div>
     </div>
     <div id="nav-menu" class="hidden border-t border-rule bg-paper px-4 pb-5 pt-3 lg:hidden">
       <div class="divide-y divide-rule-soft">

@@ -16,7 +16,32 @@ const menu = document.getElementById("nav-menu");
 const toggle = document.getElementById("nav-toggle");
 
 if (nav) {
-  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 24);
+  const links = $$(".nav-link", nav);
+  const onScroll = () => {
+    nav.classList.toggle("scrolled", scrollY > 24);
+
+    let active = null;
+    let best = -Infinity;
+    links.forEach((a) => {
+      const top = document
+        .querySelector(a.getAttribute("href"))
+        ?.getBoundingClientRect().top;
+      if (top <= 120 && top > best) [active, best] = [a, top];
+    });
+
+        if (
+          innerHeight + scrollY >=
+          document.documentElement.scrollHeight - 2
+        ) {
+          active = links.at(-1);
+        }
+
+    links.forEach((a) =>
+      a === active
+        ? a.setAttribute("aria-current", "true")
+        : a.removeAttribute("aria-current"),
+    );
+  };
   onScroll();
   addEventListener("scroll", onScroll, { passive: true });
 }
@@ -310,7 +335,7 @@ mm.add(
     tl.to("#s-water", { autoAlpha: 0, duration: 0.4 }, 2)
       .to("#s-bubbles", { autoAlpha: 0, duration: 0.3 }, 2)
       .to("#s-heat", { autoAlpha: 1, duration: 0.3 }, 2)
-      .fromTo(".sh", { y: 12 }, { y: -14, stagger: 0.1, duration: 0.9 }, 2)
+      .fromTo(".sh", { y: 76 }, { y: 54, stagger: 0.1, duration: 0.9 }, 2)
       .fromTo(
         "#s-drum",
         { rotation: 720 },
@@ -370,12 +395,41 @@ if (chatForm) {
   const BOT_BUBBLE = "laura-bot";
   const USER_BUBBLE = "laura-user";
 
+  const formatBot = (bubble, text) => {
+    let list = null;
+    text
+      .replace(/\*\*/g, "")
+      .split("\n")
+      .forEach((line) => {
+        line = line.trim();
+        if (!line) return (list = null);
+
+        const item = line.match(/^(?:[-•*]|\d+\.)\s+(.*)$/);
+        if (!item) {
+          list = null;
+          const p = document.createElement("p");
+          p.textContent = line;
+          return bubble.appendChild(p);
+        }
+
+        if (!list) list = bubble.appendChild(document.createElement("ul"));
+        const li = list.appendChild(document.createElement("li"));
+        const [, name, value] = item[1].match(/^(.*?):\s+(.+)$/) ?? [
+          null,
+          item[1],
+        ];
+        li.appendChild(document.createElement("span")).textContent = name;
+        if (value)
+          li.appendChild(document.createElement("strong")).textContent = value;
+      });
+  };
+
   const addMessage = (message, sender = "bot") => {
     if (!chatMessages) return null;
     const isUser = sender === "user";
     const row = document.createElement("div");
     row.className =
-      "flex max-w-[85%] items-end gap-2.5 " +
+      "flex max-w-[92%] items-start gap-2.5 " +
       (isUser ? "self-end" : "self-start");
 
     if (!isUser) {
@@ -388,7 +442,8 @@ if (chatForm) {
     const bubble = document.createElement("div");
     bubble.className = isUser ? USER_BUBBLE : BOT_BUBBLE;
     // textContent mencegah teks pengguna maupun respons diperlakukan sebagai HTML
-    bubble.textContent = message;
+    if (isUser) bubble.textContent = message;
+    else formatBot(bubble, message);
     row.appendChild(bubble);
 
     chatMessages.appendChild(row);
@@ -398,7 +453,7 @@ if (chatForm) {
 
   const showTyping = () => {
     const row = document.createElement("div");
-    row.className = "flex items-end gap-2.5 self-start";
+    row.className = "flex items-start gap-2.5 self-start";
     row.innerHTML = `
       <span class="${BOT_AVATAR}">L</span>
       <div class="laura-bot flex gap-1.5">
@@ -415,6 +470,7 @@ if (chatForm) {
     if (!message || !chatSend || chatSend.disabled) return;
 
     addMessage(message, "user");
+    chatSuggestions?.classList.add("hidden");
     if (chatInput) chatInput.value = "";
     chatSend.disabled = true;
 
@@ -468,4 +524,26 @@ if (chatForm) {
     const button = event.target.closest("[data-chat-prompt], [data-chip]");
     if (button) ask(button.dataset.chatPrompt || button.dataset.chip || "");
   });
+}
+
+/* ---------- Sapaan Laura ---------- */
+const teaser = document.getElementById("laura-teaser");
+if (teaser && lauraOpen) {
+  const hide = () => {
+    teaser.hidden = true;
+    clearTimeout(timer);
+    sessionStorage.setItem("lauraTeaser", "1");
+  };
+  const timer = sessionStorage.getItem("lauraTeaser")
+    ? null
+    : setTimeout(() => (teaser.hidden = false), 2500);
+
+  teaser.querySelector("[data-teaser-close]").addEventListener("click", hide);
+  lauraOpen.addEventListener("click", hide);
+  teaser.querySelectorAll("[data-teaser-ask]").forEach((b) =>
+    b.addEventListener("click", () => {
+      lauraOpen.click();
+      document.querySelector(`#chat-chips [data-chip="${b.dataset.teaserAsk}"]`)?.click();
+    }),
+  );
 }
