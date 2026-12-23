@@ -1,0 +1,6 @@
+# Cegah akses langsung ke folder internal & file non-halaman (config berisi password DB / API key)
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^(migrations|node_modules)(/|$) - [F,L]
+RewriteRule ^(seed_admin\.php|package(-lock)?\.json|vite\.config\.js|README\.md)$ - [F,L]

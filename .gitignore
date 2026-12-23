@@ -1,0 +1,26 @@
+# Dependensi frontend
+node_modules/
+
+# Rahasia & environment
+config/secret.php
+.env
+.env.*
+
+# Log & file sementara
+*.log
+*.tmp
+*.swp
+.DS_Store
+desktop.ini
+Thumbs.db
+.vscode/
+.idea/
+
+# Arsip & cadangan lokal
+*.zip
+*.rar
+*.bak
+*.old
+* - Copy*
+
+# assets/dist/ SENGAJA tidak diabaikan: hasil build dipakai langsung agar aplikasi jalan tanpa npm
