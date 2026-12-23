@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') exit('CLI only');
 require __DIR__ . '/config/config.php';
 require __DIR__ . '/config/database.php';
 
-$email = 'admin@laundro.test';
+$email = 'admin@laundro';
 $pass  = 'admin123';   // GANTI setelah login pertama
 if (db_one('SELECT id FROM admins WHERE email = ?', [$email])) exit("Admin sudah ada.\n");
 db_execute('INSERT INTO admins (name, email, password) VALUES (?, ?, ?)',
