@@ -1,11 +1,6 @@
 <?php
-// Endpoint chatbot "Laura" (Gemini): POST /chatbot.php  JSON {message, history[]} -> {ok, reply}
-// Perlindungan: asal permintaan harus situs sendiri (CSRF), batas laju per sesi & per IP, panjang pesan dibatasi,
-// dan API key hanya dibaca dari config/secret.php atau environment variable GEMINI_API_KEY.
 
 require __DIR__ . '/includes/functions.php';
-
-// ---------- fungsi khusus halaman ini ----------
 
 const CHAT_MAKS_PESAN = 500;           // karakter per pertanyaan
 
@@ -16,14 +11,6 @@ const CHAT_JENDELA_SESI = 60;          // ...dalam sekian detik
 const CHAT_BATAS_IP = 40;              // maksimal pertanyaan per alamat IP...
 
 const CHAT_JENDELA_IP = 600;           // ...dalam sekian detik
-
-
-/**
- * Pastikan permintaan berasal dari halaman Laundro sendiri.
- * - Jika browser mengirim header X-CSRF-Token, nilainya harus cocok dengan token sesi.
- * - Jika tidak (script chatbot di landing page tidak mengirimnya), header Origin/Referer harus sama dengan host situs.
- * Gagal -> JSON 419/403 lalu berhenti.
- */
 function chatbot_cek_asal(): void
 {
     $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
