@@ -1,19 +1,17 @@
-# Laundro
+# Laundroo
 
-**Laundro** adalah aplikasi sistem informasi manajemen laundry berbasis web yang membantu pengelolaan operasional laundry, mulai dari pemesanan, pengelolaan transaksi, hingga pelacakan status cucian.
+**Laundroo** adalah aplikasi sistem informasi manajemen laundry berbasis web yang membantu pengelolaan operasional laundry, mulai dari pemesanan, pengelolaan transaksi, hingga pelacakan status cucian.
+
+![PHP](https://img.shields.io/badge/PHP-Native-777BB4?style=flat&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat&logo=mysql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-v4-06B6D4?style=flat&logo=tailwind-css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-Build_Tool-646CFF?style=flat&logo=vite&logoColor=white)
+![GSAP](https://img.shields.io/badge/GSAP-Animation-88CE02?style=flat&logo=greensock&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-Data_Visualization-FF6384?style=flat&logo=chartdotjs&logoColor=white)
+![Gemini API](https://img.shields.io/badge/Gemini_API-AI_Integration-4285F4?style=flat&logo=google&logoColor=white)
 
 Pelanggan dapat melakukan pemesanan dan memantau status cucian tanpa perlu membuat akun. Sementara itu, admin dapat mengelola layanan, pelanggan, transaksi, dan laporan melalui dashboard.
-
-## Teknologi
-
-- **Backend:** PHP Native, MySQLi
-- **Database:** MySQL / MariaDB
-- **Frontend:** HTML, Tailwind CSS v4, Vanilla JavaScript
-- **Build Tool:** Vite
-- **Animation:** GSAP, Motion
-- **Charts:** Chart.js
-- **Icons:** Lucide
-- **AI Integration:** Google Gemini API
 
 ## Fitur
 
@@ -42,7 +40,7 @@ Pelanggan dapat melakukan pemesanan dan memantau status cucian tanpa perlu membu
 
 ## Tampilan
 
-Laundro menggunakan pendekatan desain **Utility Pop**, dengan perpaduan karakter editorial dan industrial.
+Laundroo menggunakan pendekatan desain **Utility Pop**, dengan perpaduan karakter editorial dan industrial.
 
 Palet warna utama:
 - Navy `#112338`
