@@ -102,6 +102,6 @@ npm run build
 - Pembayaran dicatat oleh admin dan tidak menggunakan payment gateway.
 - Chatbot membutuhkan Gemini API key agar dapat digunakan.
 
-## Lisensi
+## License
 
-Proyek ini dikembangkan sebagai proyek aplikasi sistem informasi manajemen laundry.
+All Rights Reserved. See [LICENSE](LICENSE) for details.
