@@ -141,10 +141,11 @@ require __DIR__ . '/includes/navbar.php';
         <?php foreach ($groups as $unit => [$label, $gIcon]):
           $items = array_filter($services, fn($s) => $s['unit'] === $unit);
           if (!$items) continue; ?>
-          <fieldset class="min-w-0">
-            <legend class="w-full border-b-2 border-navy pb-2 font-bold"><?= e($label) ?></legend>
+          <fieldset class="uc-card min-w-0 overflow-hidden">
+            <legend class="sr-only"><?= e($label) ?></legend>
+            <div aria-hidden="true" class="border-b-2 border-navy bg-navy px-5 py-3 font-heading text-xl font-bold uppercase tracking-wide text-offwhite"><?= e($label) ?></div>
             <?php foreach ($items as $s): ?>
-              <label class="uc-row">
+              <label class="uc-row last:border-b-0">
                 <input type="checkbox" name="svc_<?= (int) $s['id'] ?>" value="1" class="peer sr-only"
                   data-svc data-name="<?= e($s['name']) ?>" data-price="<?= e(rupiah($s['price'])) ?>" data-unit="<?= e($s['unit']) ?>" data-hours="<?= (int) $s['estimated_hours'] ?>" data-eta="<?= e(durasi((int) $s['estimated_hours'])) ?>">
                 <span class="uc-check" aria-hidden="true"><i data-lucide="check" class="size-4"></i></span>
@@ -189,14 +190,14 @@ require __DIR__ . '/includes/navbar.php';
     </div>
 
     <aside class="up-side min-w-0 lg:col-span-4">
-      <div class="border-2 border-navy">
+      <div class="uc-card overflow-hidden">
         <h3 class="flex items-center justify-between gap-3 bg-navy px-5 py-4 text-offwhite"><span class="up-title text-2xl">Pesananmu</span> <span id="sum-count" class="font-mono text-xs text-utility-yellow">0 layanan</span></h3>
         <div class="p-5">
           <ul id="sum-list" class="space-y-2 text-sm"></ul>
-          <p id="sum-empty" class="text-sm">Belum ada layanan dipilih.</p>
-          <p id="sum-eta" class="mt-4 hidden items-center gap-2 border-t border-navy/30 pt-3 font-mono text-xs"><i data-lucide="clock" class="size-4 shrink-0"></i> <span></span></p>
+          <p id="sum-empty" class="text-sm text-navy/70">Belum ada layanan dipilih.</p>
+          <p id="sum-eta" class="mt-4 hidden items-center gap-2 border-t border-navy/25 pt-3 font-mono text-xs"><i data-lucide="clock" class="size-4 shrink-0"></i> <span></span></p>
           <button id="order-submit" type="submit" class="btn-pesan mt-6 w-full"><i data-lucide="send" class="size-4"></i> Kirim pesanan</button>
-          <p class="mt-5 text-xs leading-relaxed">Total dihitung setelah cucian ditimbang. Simpan kode pesanan dan ingat 4 digit terakhir no. HP untuk melacak status.</p>
+          <p class="mt-5 text-xs leading-relaxed text-navy/75">Total dihitung setelah cucian ditimbang. Simpan kode pesanan dan ingat 4 digit terakhir no. HP untuk melacak status.</p>
         </div>
       </div>
     </aside>

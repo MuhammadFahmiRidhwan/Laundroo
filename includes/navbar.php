@@ -84,22 +84,54 @@ $halamanIni = basename($_SERVER['SCRIPT_NAME'], '.php');
       </header>
       <main class="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-8">
 <?php elseif ($layout === 'publik'): ?>
-  <header class="sticky top-0 z-40 border-b-[3px] border-utility-yellow bg-navy text-offwhite">
-    <div class="up-wrap flex h-16 items-center justify-between gap-3">
-      <a href="<?= url('/') ?>" class="up-title flex items-center gap-2.5 text-2xl">
-        <span class="grid size-7 place-items-center bg-utility-yellow text-navy"><i data-lucide="droplets" class="size-4"></i></span>
+  <?php
+  $halamanPublik = basename($_SERVER['SCRIPT_NAME']);
+  $publikLinks = [
+    'Beranda' => url('/'),
+    'Tarif' => url('/#harga'),
+    'Proses' => url('/#proses'),
+    'FAQ' => url('/#faq'),
+    'Kontak' => '#kontak',
+  ];
+  ?>
+  <header id="nav" class="fixed inset-x-0 top-0 z-50">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <a href="<?= url('/') ?>"
+        class="nav-logo flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight">
+        <span class="nav-brand-mark grid size-7 place-items-center rounded-sm transition-colors">
+          <i data-lucide="droplets" class="size-4"></i>
+        </span>
         Laundro
       </a>
-      <nav class="flex items-center gap-2 sm:gap-3" aria-label="Navigasi pelanggan">
-        <a href="<?= url('/') ?>" class="hidden px-3 py-2 text-sm font-bold hover:text-utility-yellow sm:inline-flex">Beranda</a>
-        <?php foreach ([['/track.php', 'Lacak pesanan', 'btn-lacak'], ['/order.php', 'Pesan', 'btn-pesan']] as [$href, $label, $kind]):
-          $on = basename($_SERVER['SCRIPT_NAME']) === basename($href); ?>
-          <a href="<?= url($href) ?>" <?= $on ? 'aria-current="page"' : '' ?> class="<?= $kind ?> btn-sm uc-on-navy"><?= e($label) ?></a>
-        <?php endforeach; ?>
+      <nav class="hidden items-center gap-1 text-sm font-medium lg:flex" aria-label="Navigasi utama">
+        <?php foreach ($publikLinks as $label => $href): ?><a href="<?= e($href) ?>"
+            class="nav-link rounded-md px-3 py-2 transition"><?= e($label) ?></a><?php endforeach; ?>
       </nav>
+      <div class="hidden items-center gap-2 lg:flex">
+        <a href="<?= url('/track.php') ?>" <?= $halamanPublik === 'track.php' ? 'aria-current="page"' : '' ?> class="btn-lacak btn-sm">Lacak pesanan</a>
+        <a href="<?= url('/order.php') ?>" <?= $halamanPublik === 'order.php' ? 'aria-current="page"' : '' ?> class="btn-pesan btn-sm">
+          Pesan sekarang <i data-lucide="arrow-right" class="btn-arrow size-3.5"></i>
+        </a>
+      </div>
+      <div class="flex items-center gap-1 lg:hidden">
+        <button id="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" class="nav-icon inline-grid size-9 place-items-center rounded-md transition"><i
+            data-lucide="menu" class="size-5"></i></button>
+      </div>
+      <span id="scroll-progress" aria-hidden="true"
+        class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0"></span>
+    </div>
+    <div id="nav-menu" class="hidden border-t border-rule bg-paper px-4 pb-5 pt-3 lg:hidden">
+      <div class="divide-y divide-rule-soft">
+        <?php foreach ($publikLinks as $label => $href): ?><a href="<?= e($href) ?>"
+            class="block px-1 py-3 text-sm font-semibold text-charcoal transition hover:text-mineral"><?= e($label) ?></a><?php endforeach; ?>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <a href="<?= url('/track.php') ?>" <?= $halamanPublik === 'track.php' ? 'aria-current="page"' : '' ?> class="btn-lacak btn-sm">Lacak pesanan</a>
+        <a href="<?= url('/order.php') ?>" <?= $halamanPublik === 'order.php' ? 'aria-current="page"' : '' ?> class="btn-pesan btn-sm">Pesan sekarang</a>
+      </div>
     </div>
   </header>
-  <main class="w-full flex-1">
+  <main class="w-full flex-1 pt-16">
 <?php elseif ($layout === 'auth'): ?>
   <main class="relative grid min-h-screen place-items-center overflow-hidden bg-stone px-4 py-10">
     <div class="at-rule-grid-light pointer-events-none absolute inset-0 opacity-60"></div>

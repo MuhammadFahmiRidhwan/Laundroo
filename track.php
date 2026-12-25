@@ -80,7 +80,7 @@ $stepIcon = ['diterima' => 'inbox', 'dicuci' => 'waves', 'dikeringkan' => 'wind'
     <h1 class="up-title text-6xl sm:text-7xl">Lacak pesanan</h1>
     <p class="mt-4 max-w-[44ch] leading-relaxed">Masukkan kode invoice dan 4 digit terakhir nomor HP yang dipakai saat memesan.</p>
   </div>
-  <form method="get" action="<?= url('/track.php') ?>" data-loading class="grid gap-4 bg-navy p-5 sm:grid-cols-[1fr_8rem] lg:col-span-7">
+  <form method="get" action="<?= url('/track.php') ?>" data-loading class="uc-card-navy up-paper-navy grid gap-4 bg-navy p-5 sm:grid-cols-[1fr_8.5rem] sm:p-6 lg:col-span-7">
     <div>
       <label class="label !text-offwhite" for="code">Kode invoice</label>
       <input class="input font-mono uppercase" id="code" name="code" value="<?= e($code) ?>" required maxlength="30" placeholder="LDR-261210-AB12" autocomplete="off">
@@ -118,11 +118,11 @@ $stepIcon = ['diterima' => 'inbox', 'dicuci' => 'waves', 'dikeringkan' => 'wind'
     foreach ($details as $d) if ($d['service_unit'] === 'kg') $kg += (float) $d['quantity'];
   ?>
     <?php if ($isNew): ?>
-      <section class="uc-in border-2 border-navy bg-utility-yellow p-5 sm:p-6">
+      <section class="uc-in uc-card uc-card-yellow p-5 sm:p-6">
         <p class="up-title flex items-center gap-2 text-3xl"><i data-lucide="circle-check" class="size-6"></i> Pesanan terkirim</p>
         <p class="mt-2 text-sm">Simpan kode di bawah. Buka halaman ini lagi kapan saja bersama 4 digit terakhir no. HP untuk melihat perkembangan cucian.</p>
         <div class="mt-4 flex flex-wrap items-center gap-3">
-          <code class="bg-offwhite px-4 py-2.5 font-mono text-lg font-semibold"><?= e($t['invoice_code']) ?></code>
+          <code class="border-2 border-navy bg-offwhite px-4 py-2 font-mono text-lg font-semibold"><?= e($t['invoice_code']) ?></code>
           <button type="button" class="btn-lacak btn-sm" onclick="navigator.clipboard.writeText('<?= e($t['invoice_code']) ?>').then(()=>Laundro.toast('Kode disalin','success'))"><i data-lucide="copy" class="size-4"></i> Salin kode</button>
         </div>
       </section>

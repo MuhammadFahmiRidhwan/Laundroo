@@ -11,7 +11,7 @@ $layout = $layout ?? 'publik';
   <?php endforeach; ?>
 <?php elseif ($layout === 'publik'): ?>
   </main>
-  <footer class="up up-dark mt-8 border-t-[3px] border-utility-yellow bg-navy text-offwhite">
+  <footer id="kontak" class="up up-dark mt-8 border-t-[3px] border-utility-yellow bg-navy text-offwhite">
     <div class="up-wrap grid gap-8 py-14 md:grid-cols-12">
       <div class="md:col-span-5">
         <p class="up-title text-5xl">Laundro</p>

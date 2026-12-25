@@ -5,7 +5,7 @@ $layout = $layout ?? 'publik';
 $judul = $layout === 'landing' ? 'Laundro · ' . ($title ?? '') : ($title ?? 'Laundro') . ' · Laundro';
 $kelasBody = [
   'admin' => 'adm bg-mist font-sans text-ink antialiased',
-  'publik' => 'uc min-h-screen flex flex-col bg-offwhite font-body text-navy antialiased',
+  'publik' => 'uc up-paper-cream min-h-screen flex flex-col bg-offwhite font-body text-navy antialiased',
   'auth' => 'adm min-h-screen bg-stone font-sans text-charcoal antialiased',
   'landing' => 'bg-linen font-sans text-charcoal antialiased',
 ][$layout];

@@ -284,7 +284,7 @@ mm.add(
   },
 );
 
-/* ---------- Scroll storytelling: pin (desktop) dengan palet Atelier harmonis ---------- */
+/* ---------- Scroll storytelling: pin (desktop) dengan palet Utility Pop harmonis ---------- */
 mm.add(
   "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
   () => {
@@ -292,15 +292,47 @@ mm.add(
     if (!root) return;
     const panels = $$("[data-panel]", root);
     const dots = $$("[data-story-dot]", root);
+    const tabs = $$("[data-story-tab]", root);
     const indexLabel = document.getElementById("story-index");
+    const stageTag = document.getElementById("scene-stage-tag");
+    const statusText = document.getElementById("scene-status-text");
+    const cueText = document.getElementById("story-cue");
     const O = "340 260";
 
-    // [glow scene, warna progress bar] — hanya properti yang berubah antar tahap
+    // Metadata tiap tahap — warna glow, progress bar, tag & status live monitor
     const stageMeta = [
-      { label: "penerimaan", glow: "#1d3857", bar: "#112338" },
-      { label: "pencucian", glow: "#2d4f73", bar: "#112338" },
-      { label: "pengeringan", glow: "#4a2b36", bar: "#b8372a" },
-      { label: "pelipatan", glow: "#234463", bar: "#112338" },
+      {
+        label: "penerimaan",
+        tag: "01 · Penerimaan",
+        status: "Ditimbang, dicatat & dipilah",
+        glow: "#1d3857",
+        bar: "#112338",
+        seek: 0.02,
+      },
+      {
+        label: "pencucian",
+        tag: "02 · Pencucian",
+        status: "Drum berputar · sesuai karakter kain",
+        glow: "#2d4f73",
+        bar: "#112338",
+        seek: 0.36,
+      },
+      {
+        label: "pengeringan",
+        tag: "03 · Pengeringan",
+        status: "Pengeringan suhu terkontrol",
+        glow: "#5a2a32",
+        bar: "#b8372a",
+        seek: 0.64,
+      },
+      {
+        label: "pelipatan",
+        tag: "04 · Pelipatan",
+        status: "Dilipat presisi & dikemas rapi",
+        glow: "#234463",
+        bar: "#112338",
+        seek: 0.96,
+      },
     ];
 
     gsap.set("#scene-bg", { fill: "#112338" });
@@ -315,12 +347,35 @@ mm.add(
     const updateIndicator = (step) => {
       if (step === activeStep) return;
       activeStep = step;
+      const meta = stageMeta[step];
+      const isHeat = step === 2;
       if (indexLabel) {
         indexLabel.textContent = `Tahap 0${step + 1} / 0${stageMeta.length}`;
       }
+      if (stageTag && meta) {
+        stageTag.textContent = meta.tag;
+        stageTag.classList.toggle("is-heat", isHeat);
+      }
+      if (statusText && meta) {
+        statusText.textContent = meta.status;
+      }
+      if (cueText) {
+        cueText.textContent =
+          step === stageMeta.length - 1
+            ? "Tahap akhir · gulir ke keunggulan ↓"
+            : "Gulir ↓ untuk lanjut";
+      }
       dots.forEach((dot, i) => {
-        dot.classList.toggle("bg-navy", i <= step);
-        dot.classList.toggle("bg-navy/20", i > step);
+        dot.classList.toggle("bg-navy", i <= step && !isHeat);
+        dot.classList.toggle("bg-brick", i <= step && isHeat);
+        dot.classList.toggle("bg-navy/18", i > step);
+      });
+      tabs.forEach((tab, i) => {
+        const active = i === step;
+        tab.classList.toggle("is-active", active);
+        tab.classList.toggle("is-heat", active && isHeat);
+        tab.classList.toggle("is-done", i < step);
+        tab.setAttribute("aria-selected", String(active));
       });
     };
     updateIndicator(0);
@@ -344,6 +399,18 @@ mm.add(
           updateIndicator(step);
         },
       },
+    });
+
+    // Klik tab stepper untuk langsung melompat ke tahap yang dipilih
+    const tabHandlers = tabs.map((tab, i) => {
+      const handler = () => {
+        const st = tl.scrollTrigger;
+        if (!st) return;
+        const targetY = st.start + (st.end - st.start) * stageMeta[i].seek;
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      };
+      tab.addEventListener("click", handler);
+      return [tab, handler];
     });
 
     stageMeta.forEach(({ label }, i) => tl.addLabel(label, i));
@@ -427,10 +494,23 @@ mm.add(
       );
 
     return () => {
+      tabHandlers.forEach(([tab, handler]) => tab.removeEventListener("click", handler));
       if (indexLabel) indexLabel.textContent = `Tahap 01 / 0${stageMeta.length}`;
+      if (stageTag) {
+        stageTag.textContent = stageMeta[0].tag;
+        stageTag.classList.remove("is-heat");
+      }
+      if (statusText) statusText.textContent = stageMeta[0].status;
+      if (cueText) cueText.textContent = "Gulir ↓ untuk lanjut";
       dots.forEach((dot, i) => {
         dot.classList.toggle("bg-navy", i === 0);
-        dot.classList.toggle("bg-navy/20", i > 0);
+        dot.classList.remove("bg-brick");
+        dot.classList.toggle("bg-navy/18", i > 0);
+      });
+      tabs.forEach((tab, i) => {
+        tab.classList.toggle("is-active", i === 0);
+        tab.classList.remove("is-heat", "is-done");
+        tab.setAttribute("aria-selected", String(i === 0));
       });
     };
   },

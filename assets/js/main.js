@@ -62,6 +62,39 @@ addEventListener("pageshow", (e) => {
       .forEach((b) => setLoading(b, false));
 });
 
+// Navbar publik (transisi scroll melayang + progress bar + menu mobile)
+const pubNav = document.getElementById("nav");
+const pubMenu = document.getElementById("nav-menu");
+const pubToggle = document.getElementById("nav-toggle");
+const pubProgress = document.getElementById("scroll-progress");
+
+if (pubNav) {
+  const onScroll = () => {
+    pubNav.classList.toggle("scrolled", scrollY > 24);
+    if (pubProgress) {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      pubProgress.style.transform = `scaleX(${ratio})`;
+    }
+  };
+  onScroll();
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll, { passive: true });
+}
+
+if (pubToggle && pubMenu) {
+  pubToggle.addEventListener("click", () => {
+    const open = pubMenu.classList.toggle("hidden") === false;
+    pubToggle.setAttribute("aria-expanded", String(open));
+  });
+  pubMenu.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      pubMenu.classList.add("hidden");
+      pubToggle.setAttribute("aria-expanded", "false");
+    }),
+  );
+}
+
 // Sidebar mobile
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("sidebar-overlay");
