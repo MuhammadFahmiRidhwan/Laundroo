@@ -20,4 +20,4 @@ lucide.createIcons({icons});\``);if(r===void 0)throw Error("`createIcons()` only
       <h3 class="mt-4 font-display text-lg font-bold">${hl(n)}</h3>
       <p class="mt-1 max-w-sm text-sm text-slate-500">${hl(r)}</p>
       ${i?`<button type="button" data-retry class="btn-outline mt-5"><i data-lucide="refresh-cw" class="size-4"></i> Coba lagi</button>`:``}
-    </div>`,e.querySelector(`[data-retry]`)?.addEventListener(`click`,i),sl()}export{hl as a,ml as c,dl as d,Q as f,gl as i,_l as l,vl as n,sl as o,fl as r,yl as s,pl as t,bl as u};
+    </div>`,e.querySelector(`[data-retry]`)?.addEventListener(`click`,i),sl()}export{hl as a,ml as c,dl as d,gl as i,_l as l,vl as n,sl as o,fl as r,yl as s,pl as t,bl as u};

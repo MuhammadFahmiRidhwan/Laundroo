@@ -224,6 +224,9 @@ html {
 .story-pin {
   display: none;
 }
+.story-vtrack {
+  display: block;
+}
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .story-pin {
     display: flex;
@@ -238,6 +241,9 @@ html {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .story-vtrack {
+    display: none;
+  }
   html {
     scroll-behavior: auto;
   }

@@ -1,4 +1,3 @@
-import { animate, stagger } from "motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { icons } from "./ui.js";
@@ -6,9 +5,8 @@ import { icons } from "./ui.js";
 gsap.registerPlugin(ScrollTrigger);
 icons();
 
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $$ = (sel, root = document) => gsap.utils.toArray(sel, root);
-const EASE_OUT = [0.22, 1, 0.36, 1];
 
 /* ---------- Navbar (transisi scroll + menu mobile) ---------- */
 const nav = document.getElementById("nav");
@@ -50,11 +48,18 @@ if (toggle && menu) {
   toggle.addEventListener("click", () => {
     const open = menu.classList.toggle("hidden") === false;
     toggle.setAttribute("aria-expanded", String(open));
-    if (open && !reduced) {
-      animate(
+    if (open && !isReduced()) {
+      gsap.fromTo(
         menu,
-        { opacity: [0, 1], transform: ["translateY(-6px)", "translateY(0px)"] },
-        { duration: 0.22, ease: EASE_OUT },
+        { autoAlpha: 0, y: -6 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.22,
+          ease: "power2.out",
+          clearProps: "transform,opacity,visibility",
+          overwrite: "auto",
+        },
       );
     }
   });
@@ -104,122 +109,180 @@ if (laura && lauraOpen) {
 
 const mm = gsap.matchMedia();
 
-/* ---------- Animasi scroll umum (GSAP) ---------- */
-mm.add("(prefers-reduced-motion: no-preference)", () => {
-  // Progress bar scroll
-  const progressBar = document.getElementById("scroll-progress");
-  if (progressBar) {
-    gsap.to(progressBar, {
-      scaleX: 1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: document.documentElement,
-        start: 0,
-        end: "max",
-        scrub: 0.2,
-      },
-    });
-  }
-
-  // Hero: judul naik per baris, lalu teks, tombol, mesin, dan strip info
-  const intro = gsap.timeline({ defaults: { ease: "power3.out", clearProps: "transform,opacity" } });
-  intro
-    .from("[data-line-up]", { yPercent: 105, duration: 0.8, stagger: 0.12 })
-    .from("[data-hero]", { y: 18, opacity: 0.01, duration: 0.6, stagger: 0.08 }, 0.3)
-    .from("#hero-machine", { scale: 0.92, duration: 1.1, clearProps: "" }, 0.35)
-    .from("#beranda ul li", { y: 10, opacity: 0.01, duration: 0.4, stagger: 0.06 }, 0.7);
-
-  // Entrance berurutan per section
-  const rise = (targets, trigger, vars = {}) => {
-    const els = $$(targets);
-    if (!els.length) return;
-    gsap.from(els, {
-      y: 24,
-      opacity: 0.01,
-      duration: 0.55,
-      stagger: 0.07,
-      ease: "power3.out",
-      clearProps: "transform,opacity",
-      scrollTrigger: { trigger, start: "top 88%", once: true },
-      ...vars,
-    });
-  };
-  rise("#tentang .up-body > div > *", "#tentang .up-body");
-  rise("#harga .up-side > div", "#harga");
-  rise("[data-feature]", "#keunggulan .up-body");
-  rise("#faq details", "#faq details", { y: 14 });
-  rise("#kontak .up-wrap.grid > div", "#kontak", { y: 16 });
-
-  // Mesin cuci bergeser halus saat scroll
-  gsap.to("#hero-machine", {
-    y: 36,
-    ease: "none",
-    scrollTrigger: { trigger: "#beranda", start: "top top", end: "bottom top", scrub: 0.6 },
-  });
-
-  // Judul section: reveal halus dengan y kecil tanpa hilang permanen
-  $$("[data-heading]").forEach((h) =>
+const revealHeading = (sel, yOffset = 18) => {
+  $$(sel).forEach((h) =>
     gsap.from(h, {
-      y: 22,
+      y: yOffset,
       opacity: 0.01,
-      duration: 0.65,
+      duration: 0.6,
       ease: "power3.out",
       clearProps: "transform,opacity",
       scrollTrigger: { trigger: h, start: "top 90%", once: true },
     }),
   );
+};
 
-  // Tentang: prinsip masuk bergantian dengan jarak vertikal pendek (tanpa overflow horizontal mobile)
-  const principles = $$("#tentang [data-principle]");
-  if (principles.length) {
-    gsap.from(principles, {
-      y: 16,
-      opacity: 0.01,
-      stagger: 0.08,
-      duration: 0.5,
-      ease: "power2.out",
-      clearProps: "transform,opacity",
-      scrollTrigger: { trigger: "#tentang dl", start: "top 88%", once: true },
-    });
-  }
+/* ---------- Animasi scroll umum (GSAP) — bagian atas sampai #proses ---------- */
+mm.add(
+  {
+    isDesktop: "(min-width: 1024px)",
+    isMobile: "(max-width: 1023px)",
+    noMotionPref: "(prefers-reduced-motion: no-preference)",
+  },
+  (context) => {
+    const { isDesktop, noMotionPref } = context.conditions;
+    if (!noMotionPref) return;
 
-  // Daftar harga: baris muncul tenang dan cepat tanpa mereset angka ke Rp 0 (anti-flicker)
-  $$("#harga [data-row]").forEach((row, idx) => {
-    gsap.from(row, {
-      y: 10,
-      opacity: 0.01,
-      duration: 0.35,
-      delay: Math.min(idx * 0.03, 0.12),
-      ease: "power2.out",
-      clearProps: "transform,opacity",
-      scrollTrigger: { trigger: row, start: "top 95%", once: true },
-    });
-  });
+    // 1. Progress bar scroll
+    const progressBar = document.getElementById("scroll-progress");
+    if (progressBar) {
+      gsap.to(progressBar, {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: 0,
+          end: "max",
+          scrub: 0.2,
+        },
+      });
+    }
 
-  // Keunggulan: garis hairline tergambar dari kiri ke kanan
-  $$("[data-line]").forEach((line) => {
-    gsap.from(line, {
-      scaleX: 0,
-      duration: 0.75,
-      ease: "power3.out",
-      clearProps: "transform",
-      scrollTrigger: { trigger: line, start: "top 92%", once: true },
+    // 2. Hero (#beranda): intro tegas + layered parallax
+    const intro = gsap.timeline({
+      defaults: { ease: "power3.out", clearProps: "transform,opacity" },
     });
-  });
+    intro
+      .from("[data-line-up]", { yPercent: 105, duration: 0.8, stagger: 0.12 })
+      .from("[data-hero]", { y: 18, opacity: 0.01, duration: 0.6, stagger: 0.08 }, 0.3)
+      .from("#hero-machine", { scale: 0.92, duration: 1.0, clearProps: "scale" }, 0.35)
+      .from("#beranda ul li", { y: 10, opacity: 0.01, duration: 0.4, stagger: 0.06 }, 0.7);
 
-  // CTA penutup
-  const cta = document.querySelector("[data-cta]");
-  if (cta) {
-    gsap.from(cta, {
-      y: 18,
-      opacity: 0.01,
-      duration: 0.7,
-      ease: "power3.out",
-      clearProps: "transform,opacity",
-      scrollTrigger: { trigger: cta, start: "top 92%", once: true },
-    });
-  }
-});
+    const heroTrigger = {
+      trigger: "#beranda",
+      start: "top top",
+      end: "bottom top",
+      scrub: isDesktop ? 0.55 : 0.35,
+      invalidateOnRefresh: true,
+    };
+
+    if (isDesktop) {
+      // Layer teks: counter-drift halus agar tetap terbaca tajam
+      gsap.to("#beranda > div:first-child > div:first-child", {
+        y: -14,
+        ease: "none",
+        scrollTrigger: heroTrigger,
+      });
+      // Layer utama: mesin cuci
+      gsap.to("#hero-machine", {
+        y: 44,
+        ease: "none",
+        scrollTrigger: heroTrigger,
+      });
+      // Layer dekorasi: kelompok gelembung naik lebih cepat dari bodi mesin
+      gsap.to("#hero-machine svg > g:last-of-type", {
+        y: -28,
+        ease: "none",
+        scrollTrigger: heroTrigger,
+      });
+    } else {
+      // Mobile: gerakan ringan satu layer demi kelancaran scroll sentuh
+      gsap.to("#hero-machine", {
+        y: 14,
+        ease: "none",
+        scrollTrigger: heroTrigger,
+      });
+    }
+
+    // 3. Tentang (#tentang): variasi wipe pada blockquote + slide prinsip
+    revealHeading("#tentang [data-heading]", isDesktop ? 18 : 12);
+
+    const aboutText = document.querySelector("#tentang .up-body > div > p");
+    if (aboutText) {
+      gsap.from(aboutText, {
+        y: isDesktop ? 12 : 8,
+        opacity: 0.01,
+        duration: 0.5,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: aboutText, start: "top 90%", once: true },
+      });
+    }
+
+    const aboutQuote = document.querySelector("#tentang blockquote");
+    if (aboutQuote) {
+      gsap.fromTo(
+        aboutQuote,
+        { clipPath: "inset(0 100% 0 0)", opacity: 0.01 },
+        {
+          clipPath: "inset(0 0% 0 0)",
+          opacity: 1,
+          duration: 0.65,
+          ease: "power3.out",
+          clearProps: "clipPath,opacity",
+          scrollTrigger: { trigger: aboutQuote, start: "top 88%", once: true },
+        },
+      );
+    }
+
+    const principles = $$("#tentang [data-principle]");
+    if (principles.length) {
+      gsap.from(principles, {
+        x: isDesktop ? -14 : 0,
+        y: isDesktop ? 0 : 12,
+        opacity: 0.01,
+        stagger: 0.08,
+        duration: 0.45,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: "#tentang dl", start: "top 88%", once: true },
+      });
+    }
+
+    // 4. Daftar harga (#harga): papan tarif memakai ScrollTrigger.batch()
+    revealHeading("#harga [data-heading]", isDesktop ? 18 : 12);
+
+    const priceSide = document.querySelector("#harga .up-side > div");
+    if (priceSide) {
+      gsap.from(priceSide, {
+        y: 12,
+        opacity: 0.01,
+        duration: 0.45,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: "#harga", start: "top 88%", once: true },
+      });
+    }
+
+    const priceRows = $$("#harga [data-row]");
+    if (priceRows.length) {
+      gsap.set(priceRows, {
+        x: isDesktop ? -10 : 0,
+        y: isDesktop ? 0 : 8,
+        opacity: 0.01,
+      });
+      ScrollTrigger.batch(priceRows, {
+        interval: 0.08,
+        batchMax: isDesktop ? 6 : 4,
+        start: "top 95%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.32,
+            stagger: 0.04,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }),
+      });
+    }
+
+    // 5. Proses (#proses): heading di atas pinned storytelling
+    revealHeading("#proses [data-heading]", isDesktop ? 18 : 12);
+  },
+);
 
 /* ---------- Scroll storytelling: pin (desktop) dengan palet Atelier harmonis ---------- */
 mm.add(
@@ -232,16 +295,17 @@ mm.add(
     const indexLabel = document.getElementById("story-index");
     const O = "340 260";
 
-    // [latar section, latar scene, glow scene, warna progress bar]
-    const tone = [
-      ["#f5f6f2", "#112338", "#1d3857", "#112338"],
-      ["#f5f6f2", "#112338", "#2d4f73", "#112338"],
-      ["#f5f6f2", "#112338", "#4a2b36", "#b8372a"],
-      ["#f5f6f2", "#112338", "#234463", "#112338"],
+    // [glow scene, warna progress bar] — hanya properti yang berubah antar tahap
+    const stageMeta = [
+      { label: "penerimaan", glow: "#1d3857", bar: "#112338" },
+      { label: "pencucian", glow: "#2d4f73", bar: "#112338" },
+      { label: "pengeringan", glow: "#4a2b36", bar: "#b8372a" },
+      { label: "pelipatan", glow: "#234463", bar: "#112338" },
     ];
 
-    gsap.set("#scene-bg", { fill: tone[0][1] });
-    gsap.set("#scene-glow", { fill: tone[0][2] });
+    gsap.set("#scene-bg", { fill: "#112338" });
+    gsap.set("#scene-glow", { fill: stageMeta[0].glow });
+    gsap.set("#story-bar", { backgroundColor: stageMeta[0].bar });
     gsap.set(panels.slice(1), { autoAlpha: 0, y: 24 });
     gsap.set(["#s-bubbles", "#s-heat", "#s-stack", "#s-sparkles", "#s-drum"], {
       autoAlpha: 0,
@@ -252,7 +316,7 @@ mm.add(
       if (step === activeStep) return;
       activeStep = step;
       if (indexLabel) {
-        indexLabel.textContent = `Tahap 0${step + 1} / 04`;
+        indexLabel.textContent = `Tahap 0${step + 1} / 0${stageMeta.length}`;
       }
       dots.forEach((dot, i) => {
         dot.classList.toggle("bg-navy", i <= step);
@@ -271,33 +335,29 @@ mm.add(
         scrub: 0.6,
         anticipatePin: 1,
         onUpdate: (self) => {
-          const t = self.animation ? self.animation.time() : self.progress * 4;
-          const step = t < 0.88 ? 0 : t < 1.88 ? 1 : t < 2.88 ? 2 : 3;
+          const t = self.animation ? self.animation.time() : self.progress * stageMeta.length;
+          let step = 0;
+          for (let i = 1; i < stageMeta.length; i++) {
+            const labelTime = tl.labels[stageMeta[i].label];
+            if (typeof labelTime === "number" && t >= labelTime - 0.12) step = i;
+          }
           updateIndicator(step);
         },
       },
     });
 
-    tl.to("#story-bar", { scaleX: 1, duration: 4, ease: "none" }, 0);
+    stageMeta.forEach(({ label }, i) => tl.addLabel(label, i));
+    tl.to("#story-bar", { scaleX: 1, duration: stageMeta.length, ease: "none" }, stageMeta[0].label);
 
     panels.forEach((p, i) => {
+      const { label, glow, bar } = stageMeta[i];
       if (i > 0) {
-        tl.to(p, { autoAlpha: 1, y: 0, duration: 0.3 }, i - 0.05);
-        tl.to(
-          "#proses",
-          { backgroundColor: tone[i][0], duration: 0.5 },
-          i - 0.1,
-        );
-        tl.to("#scene-bg", { fill: tone[i][1], duration: 0.5 }, i - 0.1);
-        tl.to("#scene-glow", { fill: tone[i][2], duration: 0.5 }, i - 0.1);
-        tl.to(
-          "#story-bar",
-          { backgroundColor: tone[i][3], duration: 0.5 },
-          i - 0.1,
-        );
+        tl.to(p, { autoAlpha: 1, y: 0, duration: 0.3 }, `${label}-=0.05`);
+        tl.to("#scene-glow", { fill: glow, duration: 0.5 }, `${label}-=0.1`);
+        tl.to("#story-bar", { backgroundColor: bar, duration: 0.5 }, `${label}-=0.1`);
       }
       if (i < panels.length - 1) {
-        tl.to(p, { autoAlpha: 0, y: -24, duration: 0.3 }, i + 0.8);
+        tl.to(p, { autoAlpha: 0, y: -24, duration: 0.3 }, `${label}+=0.8`);
       }
     });
 
@@ -310,32 +370,32 @@ mm.add(
       tl.to(
         id,
         { x, y, scale: 0.4, rotation: 36, autoAlpha: 0, duration: 0.8 },
-        0.05 + i * 0.1,
+        `${stageMeta[0].label}+=${0.05 + i * 0.1}`,
       );
     });
-    tl.to("#s-drum", { autoAlpha: 1, duration: 0.2 }, 0.7);
+    tl.to("#s-drum", { autoAlpha: 1, duration: 0.2 }, `${stageMeta[0].label}+=0.7`);
 
     // 2. Pencucian
     tl.fromTo(
       "#s-water",
       { scaleY: 0, transformOrigin: "50% 100%" },
       { scaleY: 1, duration: 0.6 },
-      1,
+      stageMeta[1].label,
     )
-      .to("#s-bubbles", { autoAlpha: 1, duration: 0.2 }, 1)
-      .fromTo(".sb", { y: 0 }, { y: -70, stagger: 0.06, duration: 0.9 }, 1)
+      .to("#s-bubbles", { autoAlpha: 1, duration: 0.2 }, stageMeta[1].label)
+      .fromTo(".sb", { y: 0 }, { y: -70, stagger: 0.06, duration: 0.9 }, stageMeta[1].label)
       .fromTo(
         "#s-drum",
         { rotation: 0 },
         { rotation: 720, svgOrigin: O, duration: 1, ease: "none" },
-        1,
+        stageMeta[1].label,
       );
 
     // 3. Pengeringan
-    tl.to("#s-water", { autoAlpha: 0, duration: 0.4 }, 2)
-      .to("#s-bubbles", { autoAlpha: 0, duration: 0.3 }, 2)
-      .to("#s-heat", { autoAlpha: 1, duration: 0.3 }, 2)
-      .fromTo(".sh", { y: 76 }, { y: 54, stagger: 0.1, duration: 0.9 }, 2)
+    tl.to("#s-water", { autoAlpha: 0, duration: 0.4 }, stageMeta[2].label)
+      .to("#s-bubbles", { autoAlpha: 0, duration: 0.3 }, stageMeta[2].label)
+      .to("#s-heat", { autoAlpha: 1, duration: 0.3 }, stageMeta[2].label)
+      .fromTo(".sh", { y: 76 }, { y: 54, stagger: 0.1, duration: 0.9 }, stageMeta[2].label)
       .fromTo(
         "#s-drum",
         { rotation: 720 },
@@ -346,25 +406,193 @@ mm.add(
           ease: "none",
           immediateRender: false,
         },
-        2,
+        stageMeta[2].label,
       );
 
     // 4. Pelipatan
-    tl.to("#s-heat", { autoAlpha: 0, duration: 0.3 }, 3)
-      .to("#s-machine", { autoAlpha: 0.12, duration: 0.5 }, 3)
-      .to("#s-basket", { autoAlpha: 0, duration: 0.3 }, 3)
+    tl.to("#s-heat", { autoAlpha: 0, duration: 0.3 }, stageMeta[3].label)
+      .to("#s-machine", { autoAlpha: 0.12, duration: 0.5 }, stageMeta[3].label)
+      .to("#s-basket", { autoAlpha: 0, duration: 0.3 }, stageMeta[3].label)
       .fromTo(
         "#s-stack",
-        { autoAlpha: 0, scale: 0.65 },
+        { autoAlpha: 0, scale: 0.65, transformOrigin: "50% 50%" },
         { autoAlpha: 1, scale: 1, duration: 0.6, ease: "back.out(1.4)" },
-        3.1,
+        `${stageMeta[3].label}+=0.1`,
       )
       .fromTo(
         "#s-sparkles",
-        { autoAlpha: 0, scale: 0.25 },
+        { autoAlpha: 0, scale: 0.25, transformOrigin: "50% 50%" },
         { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" },
-        3.5,
+        `${stageMeta[3].label}+=0.5`,
       );
+
+    return () => {
+      if (indexLabel) indexLabel.textContent = `Tahap 01 / 0${stageMeta.length}`;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("bg-navy", i === 0);
+        dot.classList.toggle("bg-navy/20", i > 0);
+      });
+    };
+  },
+);
+
+/* ---------- Scroll storytelling: vertical scroll (mobile & tablet < 1024px) ---------- */
+mm.add(
+  "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+  () => {
+    const list = document.querySelector(".story-list");
+    if (!list) return;
+
+    const q = gsap.utils.selector(list);
+    const items = q("[data-story-item]");
+    const vbar = list.querySelector("[data-story-vbar]");
+    if (!items.length) return;
+
+    const clampProgress = gsap.utils.clamp(0, 1);
+
+    const setActiveStage = (idx) => {
+      items.forEach((item, i) => {
+        item.toggleAttribute("data-active", i === idx);
+      });
+      if (vbar) {
+        gsap.to(vbar, {
+          scaleY: clampProgress((idx + 1) / items.length),
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
+      }
+    };
+
+    // Reveal ringan per tahap (tanpa pin / scrub panjang)
+    const pendingItems = items.filter((item) => item.getBoundingClientRect().top >= 0);
+    if (pendingItems.length) {
+      gsap.set(pendingItems, { y: 16, opacity: 0.01 });
+      ScrollTrigger.batch(pendingItems, {
+        interval: 0.08,
+        batchMax: 2,
+        start: "top 90%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.08,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }),
+      });
+    }
+
+    // Vertical progress indicator mengikuti tahap aktif
+    setActiveStage(0);
+    items.forEach((item, idx) => {
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top 65%",
+        end: "bottom 45%",
+        onEnter: () => setActiveStage(idx),
+        onEnterBack: () => setActiveStage(idx),
+      });
+    });
+
+    return () => {
+      items.forEach((item) => item.removeAttribute("data-active"));
+      if (vbar) gsap.set(vbar, { clearProps: "transform" });
+    };
+  },
+);
+
+/* ---------- Animasi scroll umum (GSAP) — section di bawah #proses ---------- */
+mm.add(
+  {
+    isDesktop: "(min-width: 1024px)",
+    isMobile: "(max-width: 1023px)",
+    noMotionPref: "(prefers-reduced-motion: no-preference)",
+  },
+  (context) => {
+    const { isDesktop, noMotionPref } = context.conditions;
+    if (!noMotionPref) return;
+
+    // 6. Keunggulan (#keunggulan): hairline draw + batch per baris grid
+    revealHeading("#keunggulan [data-heading]", isDesktop ? 18 : 12);
+
+    const featureLines = $$("#keunggulan [data-line]");
+    if (featureLines.length) {
+      gsap.set(featureLines, { scaleX: 0 });
+      ScrollTrigger.batch(featureLines, {
+        interval: 0.08,
+        batchMax: isDesktop ? 3 : 2,
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            scaleX: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "transform",
+          }),
+      });
+    }
+
+    const features = $$("#keunggulan [data-feature]");
+    if (features.length) {
+      gsap.set(features, { y: 12, scale: 0.98, opacity: 0.01 });
+      ScrollTrigger.batch(features, {
+        interval: 0.08,
+        batchMax: isDesktop ? 3 : 2,
+        start: "top 90%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.07,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }),
+      });
+    }
+
+    // 7. FAQ (#faq): batch reveal tenang
+    revealHeading("#faq [data-heading]", isDesktop ? 18 : 12);
+    const faqItems = $$("#faq details");
+    if (faqItems.length) {
+      gsap.set(faqItems, { y: 10, opacity: 0.01 });
+      ScrollTrigger.batch(faqItems, {
+        interval: 0.08,
+        batchMax: 5,
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            duration: 0.35,
+            stagger: 0.05,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          }),
+      });
+    }
+
+    // 8. Footer (#kontak): penutup tenang
+    const footerCols = $$("#kontak .up-wrap.grid > div");
+    if (footerCols.length) {
+      gsap.from(footerCols, {
+        y: 8,
+        opacity: 0.01,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: "#kontak", start: "top 94%", once: true },
+      });
+    }
   },
 );
 
@@ -457,9 +685,9 @@ if (chatForm) {
     row.innerHTML = `
       <span class="${BOT_AVATAR}">L</span>
       <div class="laura-bot flex gap-1.5">
-        <span class="size-1.5 animate-bounce rounded-full bg-navy"></span>
-        <span class="size-1.5 animate-bounce rounded-full bg-navy [animation-delay:150ms]"></span>
-        <span class="size-1.5 animate-bounce rounded-full bg-navy [animation-delay:300ms]"></span>
+        <span class="size-1.5 rounded-full bg-navy motion-safe:animate-bounce motion-reduce:opacity-60"></span>
+        <span class="size-1.5 rounded-full bg-navy motion-safe:animate-bounce [animation-delay:150ms] motion-reduce:opacity-80"></span>
+        <span class="size-1.5 rounded-full bg-navy motion-safe:animate-bounce [animation-delay:300ms]"></span>
       </div>`;
     chatMessages?.appendChild(row);
     scrollDown();

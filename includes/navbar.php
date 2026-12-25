@@ -149,7 +149,6 @@ $halamanIni = basename($_SERVER['SCRIPT_NAME'], '.php');
       <span id="scroll-progress" aria-hidden="true"
         class="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0"></span>
     </div>
-    </div>
     <div id="nav-menu" class="hidden border-t border-rule bg-paper px-4 pb-5 pt-3 lg:hidden">
       <div class="divide-y divide-rule-soft">
         <?php foreach ($links as $label => $href): ?><a href="<?= $href ?>"

@@ -312,21 +312,26 @@ $hargaKg = array_column(array_filter($services, fn($s) => $s['unit'] === 'kg'), 
   </div>
 
   <!-- Mobile / reduced motion: daftar vertikal bersih -->
-  <ol class="story-list mx-auto max-w-6xl divide-y divide-navy/30 px-4 pb-16 pt-4 sm:px-6">
-    <?php foreach ($stages as $st): ?>
-      <li class="grid gap-3 py-7 sm:grid-cols-[4rem_1fr]">
-        <div class="flex items-center gap-3 sm:flex-col sm:items-start">
-          <span class="up-title text-3xl text-brick"><?= e($st['num']) ?></span>
-          <i data-lucide="<?= e($st['icon']) ?>" class="size-5"></i>
-        </div>
-        <div>
-          <h3 class="up-title text-3xl"><?= e($st['title']) ?></h3>
-          <p class="mt-1 font-bold"><?= e($st['sub']) ?></p>
-          <p class="mt-2 leading-relaxed"><?= e($st['text']) ?></p>
-        </div>
-      </li>
-    <?php endforeach; ?>
-  </ol>
+  <div class="story-list relative mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">
+    <div class="story-vtrack pointer-events-none absolute bottom-16 left-1.5 top-7 w-0.5 bg-navy/15 sm:left-2.5" aria-hidden="true">
+      <span data-story-vbar class="block h-full w-full origin-top scale-y-0 bg-brick"></span>
+    </div>
+    <ol class="divide-y divide-navy/30">
+      <?php foreach ($stages as $st): ?>
+        <li data-story-item class="grid gap-3 py-7 sm:grid-cols-[4rem_1fr]">
+          <div class="flex items-center gap-3 sm:flex-col sm:items-start">
+            <span class="up-title text-3xl text-brick"><?= e($st['num']) ?></span>
+            <i data-lucide="<?= e($st['icon']) ?>" class="size-5"></i>
+          </div>
+          <div>
+            <h3 class="up-title text-3xl"><?= e($st['title']) ?></h3>
+            <p class="mt-1 font-bold"><?= e($st['sub']) ?></p>
+            <p class="mt-2 leading-relaxed"><?= e($st['text']) ?></p>
+          </div>
+        </li>
+      <?php endforeach; ?>
+    </ol>
+  </div>
 </section>
 
 <!-- KEUNGGULAN: daftar dua kolom di atas navy -->
